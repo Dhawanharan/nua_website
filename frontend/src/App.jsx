@@ -9,15 +9,28 @@ import { EventsManager } from './admin/pages/EventsManager';
 import { CommitteeManager } from './admin/pages/CommitteeManager';
 import { SiteSettings } from './admin/pages/SiteSettings';
 import { AdminUsersManager } from './admin/pages/AdminUsersManager';
-import { PublicWebsite } from './pages/PublicWebsite';
+
+// Public Multi-Page Layout & Pages
+import { PublicLayout } from './components/layout/PublicLayout';
+import { HomePage } from './pages/HomePage';
+import { EventsPage } from './pages/EventsPage';
+import { CommitteePage } from './pages/CommitteePage';
+import { AboutPage } from './pages/AboutPage';
+import { ContactPage } from './pages/ContactPage';
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* Public Visitor Website */}
-          <Route path="/" element={<PublicWebsite />} />
+          {/* Public Multi-Page Website */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/events" element={<EventsPage />} />
+            <Route path="/committee" element={<CommitteePage />} />
+            <Route path="/contact" element={<ContactPage />} />
+          </Route>
 
           {/* Admin Login Screen */}
           <Route path="/admin/login" element={<LoginPage />} />

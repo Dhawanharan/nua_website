@@ -1,0 +1,226 @@
+import teaEstate from '../assets/tea_estate.jpg';
+import ev01 from '../assets/past_events/ev-01.png';
+import ev02 from '../assets/past_events/ev-02.png';
+import ev03 from '../assets/past_events/ev-03.jpg';
+import ev04 from '../assets/past_events/ev-04.jpg';
+import ev05 from '../assets/past_events/ev-05.jpg';
+import ev06 from '../assets/past_events/ev-06.jpg';
+import ev07 from '../assets/past_events/ev-07.jpg';
+import ev08 from '../assets/past_events/ev-08.jpg';
+import ev09 from '../assets/past_events/ev-09.jpg';
+import ev10 from '../assets/past_events/ev-10.jpg';
+import ev11 from '../assets/past_events/ev-11.jpg';
+import ev12 from '../assets/past_events/ev-12.jpg';
+import ev13 from '../assets/past_events/ev-13.jpg';
+import ev14 from '../assets/past_events/ev-14.jpg';
+import ev15 from '../assets/past_events/ev-15.jpeg';
+
+import president from '../assets/comitee_pics/president.png';
+import vice_president from '../assets/comitee_pics/vicepresident.png';
+import as_treasurer from '../assets/comitee_pics/ass-treasurer.png';
+import coeditor from '../assets/comitee_pics/coeditor.png';
+import editor from '../assets/comitee_pics/editor.png';
+import evntmanage from '../assets/comitee_pics/eventmanage.png';
+import secretary from '../assets/comitee_pics/secretary.png';
+import smcordinator from '../assets/comitee_pics/smcordinator.png';
+import treasurer from '../assets/comitee_pics/treasurer.png';
+import vicesec from '../assets/comitee_pics/vice-sec.png';
+import cosocial from '../assets/comitee_pics/co-social.jpg';
+
+import bogawanthalawa from '../assets/area_rep/bogawanthalawa.png';
+import dayagama from '../assets/area_rep/dayagama.png';
+import dickoya from '../assets/area_rep/dickoya.png';
+import hatton from '../assets/area_rep/hatton.png';
+import kotagala from '../assets/area_rep/kotagala.png';
+import maskeliya from '../assets/area_rep/maskeliya.png';
+import talawakele from '../assets/area_rep/talawakale.png';
+import watawala from '../assets/area_rep/watawala.png';
+import norwood from '../assets/area_rep/norwood.png';
+import nuwaraeliya from '../assets/area_rep/nuwaraeliya.png';
+
+export const STATIC_IMAGES = {
+  heroBg: teaEstate,
+  upcoming: [
+    "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=800",
+    "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=800",
+    "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&q=80&w=800",
+    "https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&q=80&w=800",
+  ],
+  past: [
+    "https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?auto=format&fit=crop&q=80&w=800",
+    "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=800",
+    "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&q=80&w=800",
+    "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=800",
+  ],
+  profiles: [
+    president,
+    vice_president,
+  ]
+};
+
+export const INITIAL_UPCOMING_EVENTS = [
+  {
+    id: 1,
+    title: "No Upcoming Events",
+    desc: "Stay tuned to get updates!",
+    date: "TBA",
+    location: "Nuwara Eliya District",
+    image: STATIC_IMAGES.upcoming[1]
+  }
+];
+
+export const INITIAL_PAST_EVENTS = [
+  {
+    id: 1,
+    title: "Awareness Program for O/L Students",
+    desc: "An intensive 3-day program fostering synergy, professional ethics, and organizational management for students.",
+    date: "May 15, 2024",
+    location: "Holy Trinity College (National School), Nuwara Eliya",
+    image: ev01
+  },
+  {
+    id: 2,
+    title: "University Enrollment Guidance Program",
+    desc: "Providing instructions and guidance on applying to universities.",
+    date: "June 15, 2024",
+    location: "Zoom (Online)",
+    image: ev02
+  },
+  {
+    id: 3,
+    title: "University Course Selection",
+    desc: "Assisting students with university applications and course selection.",
+    date: "June 21, 2024",
+    location: "Shakthi Education Centre, Hatton",
+    image: ev03
+  },
+  {
+    id: 4,
+    title: "LinkedIn Awareness Program",
+    desc: "Discussing the importance of LinkedIn and how to use it effectively.",
+    date: "June 26, 2024",
+    location: "Zoom (Online)",
+    image: ev04
+  },
+  {
+    id: 5,
+    title: "Webinar for A/L Students",
+    desc: "In-depth subject revision for English, Tamil, Arts, and Political Science.",
+    date: "October 17-20, 2024",
+    location: "Zoom (Online)",
+    image: ev05
+  },
+  {
+    id: 6,
+    title: "CyberHour",
+    desc: "Empowering and educating people about online safety, cybersecurity, and digital awareness.",
+    date: "February 08, 2025",
+    location: "Zoom (Online)",
+    image: ev06
+  },
+  {
+    id: 7,
+    title: "CV Preparation Workshop",
+    desc: "A workshop to help students prepare professional CVs.",
+    date: "February 09, 2025",
+    location: "Zoom (Online)",
+    image: ev07
+  },
+  {
+    id: 8,
+    title: "Empower Her: International Women's Day Celebration",
+    desc: "A virtual event organized by the Nuwara Eliya Undergraduate Association to celebrate International Women's Day.",
+    date: "March 08, 2025",
+    location: "Zoom (Online)",
+    image: ev08
+  },
+  {
+    id: 9,
+    title: "Thalir Vasantham",
+    desc: "Thalir Vasantham - Sinhala and Tamil New Year Celebration.",
+    date: "April 15, 2025",
+    location: "Shri Muththu Vinayagar Devasthanam, Cultural Hall, Kotagala",
+    image: ev09
+  },
+  {
+    id: 10,
+    title: "Olikkanal 2025",
+    desc: "A special event dedicated to celebrating the Vesak festival.",
+    date: "May 10, 2025",
+    location: "CP/HZ/Ganesha Vidyalayam, Rozella",
+    image: ev10
+  },
+  {
+    id: 11,
+    title: "Career Guidance Program",
+    desc: "Providing career guidance and counseling for O/L students.",
+    date: "October 12, 2025",
+    location: "CP/HZ/Ganesha Vidyalayam, Rozella",
+    image: ev11
+  },
+  {
+    id: 12,
+    title: "Tree Planting Campaign",
+    desc: "A student-led environmental protection and tree planting campaign, encouraging young minds to take responsibility and act for the betterment of our environment.",
+    date: "November 06, 2025",
+    location: "CP/HZ/Agraoya Tamil Vidyalayam",
+    image: ev12
+  },
+  {
+    id: 13,
+    title: "மௌனத்தின் வயது 203",
+    desc: "மலையகத் தியாகிகள் தினத்தை அனுஷ்டிக்கும் முகமாக நுவரெலியா இளங்கலை பட்டதாரிகள் சங்கத்தால் ஏற்பாடு செய்யப்பட்டுள்ள சிந்தனைப் பகிர்வு.",
+    date: "January 14, 2026",
+    location: "Zoom (Online)",
+    image: ev13
+  },
+  {
+    id: 14,
+    title: "We Are the Children of the Universe",
+    desc: "Celebrating the strength, dignity, and equality of women on International Women’s Day.",
+    date: "March 08, 2026",
+    location: "Zoom (Online)",
+    image: ev14
+  },
+  {
+    id: 15,
+    title: "GCE O/L Seminar 2026",
+    desc: "Learn Today; Lead Tomorrow-Science and maths seminar for O/L Students.",
+    date: "July , 2026",
+    location: "Wellington T.M.V",
+    image: ev15
+  }
+];
+
+export const INITIAL_EXCO = [
+  { name: "Puvanalogini", role: "President", university: "University of Colombo", img: president },
+  { name: "Viyanujan", role: "Vice President", university: "University of Ruhuna", img: vice_president },
+  { name: "Dhinesh", role: "Secretary", university: "University of Jaffna", img: secretary },
+  { name: "Ishalini", role: "Vice Secretary", university: "Eastern University", img: vicesec },
+  { name: "Sadhurshika", role: "Treasurer", university: "University of Kelaniya", img: treasurer },
+  { name: "Kugapriya", role: "Assistant Treasurer", university: "University of Ruhuna", img: as_treasurer },
+  { name: "Saravanapriyan", role: "Social Media Coordinator", university: "Uva Wellassa University", img: smcordinator },
+  { name: "Dhawanharan", role: "Co-Social Media Coordinator", university: "Eastern University", img: cosocial },
+  { name: "Dharmika", role: "Editor", university: "University of Peradeniya", img: editor },
+  { name: "Lakshika", role: "Co-Editor", university: "Uva Wellassa University", img: coeditor },
+  { name: "Nimalini", role: "Project Coordinator", university: "Sabaragamuwa University", img: evntmanage }
+];
+
+export const INITIAL_REPS = [
+  { name: "Sadhana", division: "Kotagala", university: "University of Jaffna", img: kotagala },
+  { name: "Dhayalini", division: "Hatton", university: "University of Jaffna", img: hatton },
+  { name: "Pramya", division: "Dickoya", university: "Eastern University", img: dickoya },
+  { name: "Dhanushk", division: "Norwood", university: "University of Sri Jayewardenepura", img: norwood },
+  { name: "Kavishan", division: "Talawakale", university: "University of Jaffna", img: talawakele },
+  { name: "Pavithra", division: "Nuwara Eliya", university: "Sabaragamuwa University", img: nuwaraeliya },
+  { name: "Baskaran", division: "Watawala", university: "Eastern University", img: watawala },
+  { name: "Thiruselvam", division: "Bogawanthalawa", university: "University of Jaffna", img: bogawanthalawa },
+  { name: "Babithra", division: "Dayagama", university: "Vavuniya University", img: dayagama },
+  { name: "Loshanya", division: "Maskeliya", university: "University of Jaffna", img: maskeliya }
+];
+
+// Helper to get normalized API base url
+export function getApiBaseUrl() {
+  let rawUrl = (process.env.REACT_APP_API_URL || 'http://localhost:5000/api').trim().replace(/\/+$/, '');
+  return rawUrl.endsWith('/api') ? rawUrl : `${rawUrl}/api`;
+}
