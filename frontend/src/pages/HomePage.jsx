@@ -2,6 +2,28 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { STATIC_IMAGES, INITIAL_UPCOMING_EVENTS, INITIAL_PAST_EVENTS, INITIAL_EXCO, getApiBaseUrl } from '../data/staticData';
 
+// Helper to provide distinctive styling for top-tier Executive roles
+function getRoleBadgeStyle(role = '') {
+  const r = role.toLowerCase();
+  if (r.includes('president') || r.includes('secretary') || r.includes('treasurer')) {
+    return 'bg-amber-50 text-amber-900 border-amber-200/80 font-black';
+  }
+  return 'bg-emerald-50 text-emerald-900 border-emerald-200 font-bold';
+}
+
+function parseEventDate(dateStr) {
+  if (!dateStr || dateStr.toLowerCase().includes('tba')) {
+    return { month: 'TBA', day: '—' };
+  }
+  const parts = dateStr.trim().split(/[\s,]+/);
+  if (parts.length >= 2) {
+    const month = parts[0].substring(0, 3).toUpperCase();
+    const day = parts[1].replace(/[^0-9-]/g, '') || '—';
+    return { month, day };
+  }
+  return { month: 'EVT', day: '—' };
+}
+
 export function HomePage() {
   const [upcomingEvents, setUpcomingEvents] = useState(INITIAL_UPCOMING_EVENTS);
   const [pastEvents, setPastEvents] = useState(INITIAL_PAST_EVENTS);
@@ -68,27 +90,28 @@ export function HomePage() {
     <div>
       {/* HERO SECTION */}
       <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden bg-emerald-950">
-        {/* Backdrop Image */}
+        {/* Backdrop Image with layered dark gradients */}
         <div
           className="absolute inset-0 bg-cover bg-center mix-blend-overlay opacity-30 transform scale-105"
           style={{ backgroundImage: `url(${STATIC_IMAGES.heroBg})` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-950/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-950/75 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-emerald-950 via-emerald-950/40 to-emerald-950" />
 
         {/* Ambient Mist Blurs */}
         <div className="absolute top-1/4 left-1/10 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl animate-float" />
         <div className="absolute bottom-1/4 right-1/10 w-64 h-64 bg-emerald-400/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }} />
 
-        <div className="relative max-w-5xl mx-auto px-6 text-center text-white pt-24 pb-12 z-10 flex flex-col items-center">
-          <div className="inline-flex items-center space-x-2 bg-emerald-900/60 border border-emerald-700/50 rounded-full px-4 py-1.5 mb-6 shadow-inner">
-            <span className="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse" />
-            <span className="text-xs uppercase font-semibold tracking-widest text-emerald-200">
+        <div className="relative max-w-5xl mx-auto px-6 text-center text-white pt-28 pb-14 z-10 flex flex-col items-center">
+          {/* Mottos & Purpose Pill Badge */}
+          <div className="inline-flex items-center space-x-2 bg-emerald-900/60 border border-emerald-500/30 rounded-full px-4 py-1.5 mb-6 shadow-inner backdrop-blur-md">
+            <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
+            <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-200">
               Learn. Understand.. Teach...
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6 max-w-4xl text-white drop-shadow-md leading-tight">
+          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6 max-w-4xl text-white drop-shadow-md leading-[1.12]">
             Nuwara Eliya Undergraduate{' '}
             <span className="bg-gradient-to-r from-emerald-300 via-emerald-100 to-white bg-clip-text text-transparent">
               Association
@@ -96,7 +119,7 @@ export function HomePage() {
           </h1>
 
           <p className="text-stone-300 text-base sm:text-xl max-w-2xl mb-10 leading-relaxed font-light drop-shadow">
-            Empowering Upcountry society and inspiring Nuwara Eliya through education, community guidance, and student empowerment.
+            Empowering Upcountry society and inspiring Nuwara Eliya through student-led education, community mentorship, and professional leadership.
           </p>
 
           <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-5">
@@ -126,9 +149,9 @@ export function HomePage() {
               { label: 'Divisional Sectors', val: '10' },
               { label: 'Community Projects', val: '15+' },
             ].map((stat, i) => (
-              <div key={i} className="bg-emerald-950/70 border border-emerald-900/50 p-4 rounded-2xl backdrop-blur-sm">
+              <div key={i} className="bg-emerald-950/70 border border-emerald-900/60 p-4 rounded-2xl backdrop-blur-md shadow-sm">
                 <div className="text-2xl sm:text-3xl font-bold text-white mb-1">{stat.val}</div>
-                <div className="text-xs text-emerald-300/80 uppercase tracking-widest">{stat.label}</div>
+                <div className="text-xs text-emerald-300/80 uppercase tracking-widest font-semibold">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -143,7 +166,7 @@ export function HomePage() {
           </h2>
 
           <div className="bg-emerald-950 text-white p-8 sm:p-12 rounded-3xl shadow-xl relative overflow-hidden group">
-            <div className="absolute top-0 left-0 w-2 h-full bg-emerald-400" />
+            <div className="absolute top-0 left-0 w-2.5 h-full bg-emerald-400" />
             <p className="text-2xl sm:text-3xl font-serif italic tracking-wide leading-relaxed text-emerald-100 max-w-2xl mx-auto relative z-10">
               "Empowering Upcountry Society"
             </p>
@@ -207,7 +230,7 @@ export function HomePage() {
                     <span className="text-xs text-stone-600">{featuredUpcoming.location || 'Nuwara Eliya'}</span>
                   </div>
 
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-emerald-950 mb-4">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-emerald-950 mb-4 leading-tight">
                     {featuredUpcoming.title}
                   </h3>
 
@@ -257,33 +280,48 @@ export function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {recentPast.map((ev) => (
-              <div
-                key={ev.id}
-                className="bg-stone-50 border border-stone-200/80 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col"
-              >
-                <div className="relative h-48 overflow-hidden bg-stone-200">
-                  <img
-                    src={ev.image}
-                    alt={ev.title}
-                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                  />
-                  <div className="absolute bottom-3 left-3 bg-emerald-950/80 text-emerald-300 text-[10px] font-bold px-3 py-1 rounded-md backdrop-blur-sm">
-                    {ev.date}
+            {recentPast.map((ev) => {
+              const stamp = parseEventDate(ev.date);
+              return (
+                <div
+                  key={ev.id}
+                  className="bg-stone-50 border border-stone-200/80 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col group transform hover:-translate-y-1"
+                >
+                  <div className="relative h-48 overflow-hidden bg-stone-200">
+                    <img
+                      src={ev.image}
+                      alt={ev.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    {/* Editorial stamp */}
+                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md rounded-xl shadow-md border border-stone-100 px-2 py-1 text-center min-w-[42px]">
+                      <span className="block text-[8px] font-black tracking-widest text-emerald-800 uppercase leading-none">
+                        {stamp.month}
+                      </span>
+                      <span className="block text-base font-black text-stone-900 leading-tight">
+                        {stamp.day}
+                      </span>
+                    </div>
+
+                    <div className="absolute bottom-3 right-3 bg-emerald-950/80 text-emerald-300 text-[10px] font-bold px-2.5 py-1 rounded backdrop-blur-sm">
+                      {ev.date}
+                    </div>
+                  </div>
+                  <div className="p-6 flex flex-col flex-grow justify-between">
+                    <div>
+                      <h3 className="font-extrabold text-base text-emerald-950 mb-2 line-clamp-1 group-hover:text-emerald-700 transition-colors">
+                        {ev.title}
+                      </h3>
+                      <p className="text-xs text-stone-600 line-clamp-3 leading-relaxed mb-4">{ev.desc}</p>
+                    </div>
+                    <div className="pt-3 border-t border-stone-200/60 flex items-center justify-between text-xs text-stone-500">
+                      <span className="truncate max-w-[200px]">{ev.location}</span>
+                      <span className="text-emerald-800 font-bold">Details &rarr;</span>
+                    </div>
                   </div>
                 </div>
-                <div className="p-6 flex flex-col flex-grow justify-between">
-                  <div>
-                    <h3 className="font-extrabold text-lg text-emerald-950 mb-2 line-clamp-1">{ev.title}</h3>
-                    <p className="text-xs text-stone-600 line-clamp-3 leading-relaxed mb-4">{ev.desc}</p>
-                  </div>
-                  <div className="pt-3 border-t border-stone-200/60 flex items-center justify-between text-xs text-stone-500">
-                    <span className="truncate max-w-[200px]">{ev.location}</span>
-                    <span className="text-emerald-800 font-semibold">Archived</span>
-                  </div>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -301,7 +339,7 @@ export function HomePage() {
             {excoPreview.map((member, idx) => (
               <div
                 key={idx}
-                className="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 text-center"
+                className="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 text-center flex flex-col justify-between"
               >
                 <div className="relative aspect-square overflow-hidden bg-stone-100">
                   <img
@@ -311,11 +349,18 @@ export function HomePage() {
                   />
                 </div>
                 <div className="p-4">
-                  <span className="inline-block bg-emerald-50 text-emerald-900 font-bold px-2 py-0.5 rounded text-[10px] uppercase tracking-wider mb-1">
+                  <span
+                    className={`inline-block border px-2 py-0.5 rounded text-[10px] uppercase tracking-wider mb-1 ${getRoleBadgeStyle(
+                      member.role
+                    )}`}
+                  >
                     {member.role}
                   </span>
                   <h4 className="font-extrabold text-sm text-stone-900 truncate">{member.name}</h4>
-                  <p className="text-[11px] text-stone-500 truncate mt-0.5">{member.university}</p>
+                  <p className="text-[11px] text-stone-500 truncate mt-1 flex items-center justify-center space-x-1">
+                    <span className="opacity-70">🏛️</span>
+                    <span className="truncate">{member.university}</span>
+                  </p>
                 </div>
               </div>
             ))}
@@ -339,7 +384,7 @@ export function HomePage() {
       <section className="py-20 bg-emerald-950 text-white text-center relative overflow-hidden">
         <div className="max-w-3xl mx-auto px-6 relative z-10">
           <h2 className="text-3xl sm:text-4xl font-extrabold mb-4">Join the Movement</h2>
-          <p className="text-stone-300 text-sm sm:text-base mb-8 leading-relaxed">
+          <p className="text-stone-300 text-sm sm:text-base mb-8 leading-relaxed font-light">
             Are you an undergraduate from the Nuwara Eliya district or an organization looking to partner with our educational seminars? Connect with us today.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
