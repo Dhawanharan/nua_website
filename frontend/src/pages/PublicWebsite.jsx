@@ -279,7 +279,7 @@ export function PublicWebsite() {
           if (upcoming.length > 0) setUpcomingEventsList(upcoming);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Fetch Committee
     fetch(`${API_BASE}/committee`)
@@ -306,7 +306,7 @@ export function PublicWebsite() {
           if (reps.length > 0) setRepsList(reps);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const currentPastEvents = pastEventsList.length > 0 ? pastEventsList : PAST_EVENTS;
@@ -415,15 +415,6 @@ export function PublicWebsite() {
             <a href="#contact" className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-2 rounded-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 shadow-md">
               Join Association
             </a>
-
-            <Link
-              to="/admin/login"
-              className="inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:text-white bg-emerald-900/60 hover:bg-emerald-900/90 border border-emerald-700/60 px-3.5 py-2 rounded-lg transition-colors font-medium shadow-sm"
-              title="Admin Portal"
-            >
-              <svg className="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Admin</span>
-            </Link>
           </nav>
 
           {/* Mobile Menu Toggle Button */}
