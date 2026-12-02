@@ -49,6 +49,20 @@ const createMember = async (req, res) => {
       });
     }
 
+    if (String(name).trim().length > 150 || String(role).trim().length > 150) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name and role must be 150 characters or fewer.',
+      });
+    }
+
+    if (!['exco', 'rep'].includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid category. Must be "exco" or "rep".',
+      });
+    }
+
     if (!supabase) {
       return res.status(503).json({ success: false, message: 'Database not configured.' });
     }

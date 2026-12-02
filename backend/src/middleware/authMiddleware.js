@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../config/jwt');
 
 const authMiddleware = (req, res, next) => {
   try {
@@ -11,7 +12,7 @@ const authMiddleware = (req, res, next) => {
     }
 
     const token = authHeader.split(' ')[1];
-    const secret = process.env.JWT_SECRET || 'nua_super_secret_jwt_key_2026_version2';
+    const secret = getJwtSecret();
 
     const decoded = jwt.verify(token, secret);
     req.user = decoded;

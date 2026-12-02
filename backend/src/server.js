@@ -4,6 +4,11 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 require('dotenv').config();
 
+const { getJwtSecret } = require('./config/jwt');
+
+// Fail fast if JWT_SECRET is not configured
+getJwtSecret();
+
 const eventsRoutes = require('./routes/eventsRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const authRoutes = require('./routes/authRoutes');
@@ -14,12 +19,23 @@ const settingsRoutes = require('./routes/settingsRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Trust first proxy (Render/reverse proxy) for accurate rate-limit IPs
+app.set('trust proxy', 1);
+
 // Security & utility middleware
 app.use(helmet());
-// Flexible CORS for Localhost, Vercel deployments, and custom domains
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000')
+
+// Strict CORS allowlist for Localhost, Production Vercel domain, and Preview deployments
+const envOrigins = (process.env.CLIENT_URL || '')
   .split(',')
-  .map((origin) => origin.trim().replace(/\/$/, ''));
+  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
+const allowedOrigins = new Set([
+  'http://localhost:3000',
+  'https://nua-ug.vercel.app',
+  ...envOrigins,
+]);
 
 app.use(
   cors({
@@ -27,14 +43,12 @@ app.use(
       // Allow server-to-server or tools with no origin (curl, postman, health checks)
       if (!origin) return callback(null, true);
       const cleanOrigin = origin.replace(/\/$/, '');
-      if (
-        allowedOrigins.includes('*') ||
-        allowedOrigins.includes(cleanOrigin) ||
-        cleanOrigin.endsWith('.vercel.app')
-      ) {
+      if (allowedOrigins.has(cleanOrigin) || cleanOrigin.endsWith('.vercel.app')) {
         return callback(null, true);
       }
-      return callback(null, true); // Fallback allow to avoid breaking production
+      const corsErr = new Error('Not allowed by CORS');
+      corsErr.status = 403;
+      return callback(corsErr);
     },
     credentials: true,
   })

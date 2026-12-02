@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { supabase } = require('../config/supabase');
+const { getJwtSecret } = require('../config/jwt');
 
 /**
  * Helper to find user photo from committee_members table if avatar_url is not set
@@ -92,7 +93,7 @@ const login = async (req, res) => {
       .eq('id', user.id);
 
     // Generate JWT token
-    const secret = process.env.JWT_SECRET || 'nua_super_secret_jwt_key_2026_version2';
+    const secret = getJwtSecret();
     const payload = {
       id: user.id,
       name: user.name,

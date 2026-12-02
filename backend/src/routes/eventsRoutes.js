@@ -6,10 +6,14 @@ const {
   updateEvent,
   deleteEvent,
 } = require('../controllers/eventsController');
+const authMiddleware = require('../middleware/authMiddleware');
 
+// Public read access
 router.get('/', getEvents);
-router.post('/', createEvent);
-router.put('/:id', updateEvent);
-router.delete('/:id', deleteEvent);
+
+// Protected write access (Admin / Super Admin)
+router.post('/', authMiddleware, createEvent);
+router.put('/:id', authMiddleware, updateEvent);
+router.delete('/:id', authMiddleware, deleteEvent);
 
 module.exports = router;

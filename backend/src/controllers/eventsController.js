@@ -47,12 +47,27 @@ const createEvent = async (req, res) => {
       });
     }
 
-    const { title, desc, date, location, image_url, category = 'past' } = req.body;
+    const { title, desc, description, date, location, image_url, category = 'past' } = req.body;
+    const eventDesc = description ?? desc;
 
-    if (!title || !desc || !date) {
+    if (!title || !eventDesc || !date) {
       return res.status(400).json({
         success: false,
         message: 'Title, description, and date are required fields.',
+      });
+    }
+
+    if (String(title).trim().length > 200 || String(eventDesc).trim().length > 5000) {
+      return res.status(400).json({
+        success: false,
+        message: 'Title (max 200 chars) or description (max 5000 chars) exceeds allowed length.',
+      });
+    }
+
+    if (!['past', 'upcoming'].includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid category. Must be "past" or "upcoming".',
       });
     }
 
@@ -60,11 +75,11 @@ const createEvent = async (req, res) => {
       .from('events')
       .insert([
         {
-          title,
-          description: desc,
-          date,
-          location: location || '',
-          image_url: image_url || '',
+          title: String(title).trim(),
+          description: String(eventDesc).trim(),
+          date: String(date).trim(),
+          location: location ? String(location).trim().slice(0, 300) : '',
+          image_url: image_url ? String(image_url).trim() : '',
           category,
         },
       ])
@@ -97,8 +112,31 @@ const updateEvent = async (req, res) => {
       return res.status(503).json({ success: false, message: 'Supabase not configured.' });
     }
 
-    const updates = req.body;
-    updates.updated_at = new Date().toISOString();
+    const { title, desc, description, date, location, image_url, category } = req.body;
+    const updates = { updated_at: new Date().toISOString() };
+
+    if (title !== undefined) {
+      if (String(title).trim().length > 200) {
+        return res.status(400).json({ success: false, message: 'Title exceeds 200 characters.' });
+      }
+      updates.title = String(title).trim();
+    }
+    const eventDesc = description !== undefined ? description : desc;
+    if (eventDesc !== undefined) {
+      if (String(eventDesc).trim().length > 5000) {
+        return res.status(400).json({ success: false, message: 'Description exceeds 5000 characters.' });
+      }
+      updates.description = String(eventDesc).trim();
+    }
+    if (date !== undefined) updates.date = String(date).trim();
+    if (location !== undefined) updates.location = String(location).trim().slice(0, 300);
+    if (image_url !== undefined) updates.image_url = String(image_url).trim();
+    if (category !== undefined) {
+      if (!['past', 'upcoming'].includes(category)) {
+        return res.status(400).json({ success: false, message: 'Invalid category.' });
+      }
+      updates.category = category;
+    }
 
     const { data, error } = await supabase
       .from('events')
