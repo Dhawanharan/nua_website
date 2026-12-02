@@ -213,6 +213,10 @@ export function HomePage() {
                 <img
                   src={featuredUpcoming.image}
                   alt={featuredUpcoming.title}
+                  loading="lazy"
+                  decoding="async"
+                  width={800}
+                  height={500}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
                 <div className="absolute top-4 left-4 bg-emerald-950/80 text-emerald-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-sm border border-emerald-500/20">
@@ -291,6 +295,10 @@ export function HomePage() {
                     <img
                       src={ev.image}
                       alt={ev.title}
+                      loading="lazy"
+                      decoding="async"
+                      width={600}
+                      height={384}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     {/* Editorial stamp */}
@@ -345,6 +353,10 @@ export function HomePage() {
                   <img
                     src={member.img}
                     alt={member.name}
+                    loading="lazy"
+                    decoding="async"
+                    width={400}
+                    height={400}
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                   />
                 </div>

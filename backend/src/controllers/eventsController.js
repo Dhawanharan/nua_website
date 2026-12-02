@@ -6,7 +6,7 @@ const { supabase } = require('../config/supabase');
  */
 const getEvents = async (req, res) => {
   try {
-    const { category } = req.query;
+    const { category, page, limit } = req.query;
 
     if (!supabase) {
       return res.status(200).json({
@@ -16,19 +16,39 @@ const getEvents = async (req, res) => {
       });
     }
 
-    let query = supabase.from('events').select('*').order('id', { ascending: false });
+    let query = supabase
+      .from('events')
+      .select('id, title, description, date, location, image_url, category, created_at', {
+        count: 'exact',
+      })
+      .order('id', { ascending: false });
 
     if (category) {
       query = query.eq('category', category);
     }
 
-    const { data, error } = await query;
+    const pageNum = parseInt(page, 10);
+    const limitNum = parseInt(limit, 10);
+    if (!Number.isNaN(pageNum) || !Number.isNaN(limitNum)) {
+      const safePage = Math.max(1, Number.isNaN(pageNum) ? 1 : pageNum);
+      const safeLimit = Math.min(100, Math.max(1, Number.isNaN(limitNum) ? 20 : limitNum));
+      const from = (safePage - 1) * safeLimit;
+      query = query.range(from, from + safeLimit - 1);
+    }
+
+    const { data, error, count } = await query;
 
     if (error) {
       return res.status(500).json({ success: false, message: error.message });
     }
 
-    return res.status(200).json({ success: true, count: data.length, data });
+    res.set('Cache-Control', 'public, max-age=60');
+    return res.status(200).json({
+      success: true,
+      count: data.length,
+      total: count ?? data.length,
+      data,
+    });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }

@@ -207,6 +207,10 @@ export function EventsPage() {
                     <img
                       src={ev.image}
                       alt={ev.title}
+                      loading="lazy"
+                      decoding="async"
+                      width={600}
+                      height={400}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
 
