@@ -37,41 +37,41 @@ export default function App() {
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            {/* Public Multi-Page Website */}
-            <Route element={<PublicLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/events" element={<EventsPage />} />
-              <Route path="/committee" element={<CommitteePage />} />
-              <Route path="/contact" element={<ContactPage />} />
-            </Route>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              {/* Public Multi-Page Website */}
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/events" element={<EventsPage />} />
+                <Route path="/committee" element={<CommitteePage />} />
+                <Route path="/contact" element={<ContactPage />} />
+              </Route>
 
-            {/* Admin Login Screen */}
-            <Route path="/admin/login" element={<LoginPage />} />
+              {/* Admin Login Screen */}
+              <Route path="/admin/login" element={<LoginPage />} />
 
-            {/* Protected Admin Portal */}
-            <Route path="/admin" element={<ProtectedRoute />}>
-              <Route element={<AdminLayout />}>
-                <Route index element={<DashboardOverview />} />
-                <Route path="events" element={<EventsManager />} />
-                <Route path="committee" element={<CommitteeManager />} />
-                <Route path="settings" element={<SiteSettings />} />
+              {/* Protected Admin Portal */}
+              <Route path="/admin" element={<ProtectedRoute />}>
+                <Route element={<AdminLayout />}>
+                  <Route index element={<DashboardOverview />} />
+                  <Route path="events" element={<EventsManager />} />
+                  <Route path="committee" element={<CommitteeManager />} />
+                  <Route path="settings" element={<SiteSettings />} />
 
-                {/* Super Admin Exclusive Route */}
-                <Route element={<SuperAdminRoute />}>
-                  <Route path="users" element={<AdminUsersManager />} />
+                  {/* Super Admin Exclusive Route */}
+                  <Route element={<SuperAdminRoute />}>
+                    <Route path="users" element={<AdminUsersManager />} />
+                  </Route>
                 </Route>
               </Route>
-            </Route>
 
-            {/* Catch-all fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
-    </AuthProvider>
+              {/* Catch-all fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </AuthProvider>
     </ErrorBoundary>
   );
 }
