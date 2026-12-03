@@ -1,18 +1,41 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import logo from '../../assets/logo.png';
+import { DEFAULT_SITE_SETTINGS, getApiBaseUrl, fetchWithTimeout } from '../../data/staticData';
 
 export function PublicFooter() {
+  const [settings, setSettings] = useState(DEFAULT_SITE_SETTINGS);
+
+  useEffect(() => {
+    const API_BASE = getApiBaseUrl();
+    fetchWithTimeout(`${API_BASE}/settings`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.data) {
+          setSettings((prev) => ({
+            ...prev,
+            email: data.data.email || prev.email,
+            phone: data.data.phone || prev.phone,
+            address: data.data.address || prev.address,
+            facebook_url: data.data.facebook_url || prev.facebook_url,
+            instagram_url: data.data.instagram_url || prev.instagram_url,
+            linkedin_url: data.data.linkedin_url || prev.linkedin_url,
+            youtube_url: data.data.youtube_url || prev.youtube_url,
+          }));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <footer className="bg-emerald-950 border-t border-emerald-900/60 text-stone-400 py-12 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10 pb-10 border-b border-emerald-900/60">
-          
           {/* Col 1: Branding */}
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 rounded-xl bg-white overflow-hidden flex items-center justify-center shadow-md">
-                <img src={logo} alt="NUA Logo" className="w-full h-full object-contain p-1" />
+                <img src={logo} alt="NUA Logo" width={40} height={40} className="w-full h-full object-contain p-1" />
               </div>
               <div>
                 <span className="block font-bold text-white text-lg">NUA</span>
@@ -56,7 +79,7 @@ export function PublicFooter() {
             <h4 className="text-xs uppercase font-bold tracking-widest text-emerald-300 mb-4">Connect With Us</h4>
             <div className="flex flex-col space-y-2 text-sm">
               <a
-                href="https://web.facebook.com/profile.php?id=61581709840490"
+                href={settings.facebook_url}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-white transition-colors flex items-center space-x-2"
@@ -64,7 +87,7 @@ export function PublicFooter() {
                 <span>Facebook</span>
               </a>
               <a
-                href="https://www.instagram.com/nuwaraeliya_undergraduate/"
+                href={settings.instagram_url}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-white transition-colors flex items-center space-x-2"
@@ -72,7 +95,7 @@ export function PublicFooter() {
                 <span>Instagram</span>
               </a>
               <a
-                href="https://www.linkedin.com/company/nuwara-eliya-undergraduate-association/"
+                href={settings.linkedin_url}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-white transition-colors flex items-center space-x-2"
@@ -80,14 +103,13 @@ export function PublicFooter() {
                 <span>LinkedIn</span>
               </a>
               <a
-                href="mailto:nuwaraeliya.ug.association@gmail.com"
+                href={`mailto:${settings.email}`}
                 className="text-stone-300 hover:text-white transition-colors text-xs pt-1 truncate"
               >
-                nuwaraeliya.ug.association@gmail.com
+                {settings.email}
               </a>
             </div>
           </div>
-
         </div>
 
         {/* Bottom bar */}
@@ -98,13 +120,12 @@ export function PublicFooter() {
           <div className="flex items-center space-x-4">
             <Link
               to="/admin/login"
-              className="text-emerald-500 hover:text-emerald-300 transition-colors font-medium hover:underline inline-flex items-center space-x-1"
+              className="text-emerald-400 hover:text-emerald-200 transition-colors font-medium hover:underline inline-flex items-center space-x-1"
             >
               <span>🔒 Admin Portal</span>
             </Link>
           </div>
         </div>
-
       </div>
     </footer>
   );

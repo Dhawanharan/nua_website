@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './admin/context/AuthContext';
 import { ProtectedRoute, SuperAdminRoute } from './admin/components/ProtectedRoute';
 import { PublicLayout } from './components/layout/PublicLayout';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomePage } from './pages/HomePage';
 
 // Lazy-loaded Public Pages
@@ -33,8 +34,9 @@ function PageLoader() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
         <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* Public Multi-Page Website */}
@@ -70,5 +72,6 @@ export default function App() {
         </Suspense>
       </BrowserRouter>
     </AuthProvider>
+    </ErrorBoundary>
   );
 }

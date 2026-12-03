@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { STATIC_IMAGES, INITIAL_EXCO, INITIAL_REPS, getApiBaseUrl } from '../data/staticData';
+import { STATIC_IMAGES, INITIAL_EXCO, INITIAL_REPS, getApiBaseUrl, fetchWithTimeout } from '../data/staticData';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 // Helper to provide distinctive styling for top-tier Executive roles
 function getRoleBadgeStyle(role = '') {
@@ -11,6 +12,10 @@ function getRoleBadgeStyle(role = '') {
 }
 
 export function CommitteePage() {
+  usePageMeta(
+    'NUA | Committee — Executive Council & Area Representatives',
+    'Meet the elected Executive Committee and 10 Sector Area Representatives of the Nuwara Eliya Undergraduate Association.'
+  );
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'exco' | 'reps'
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -20,7 +25,7 @@ export function CommitteePage() {
 
   useEffect(() => {
     const API_BASE = getApiBaseUrl();
-    fetch(`${API_BASE}/committee`)
+    fetchWithTimeout(`${API_BASE}/committee`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.data && data.data.length > 0) {

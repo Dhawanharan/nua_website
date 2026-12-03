@@ -1,8 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { STATIC_IMAGES } from '../data/staticData';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function AboutPage() {
+  usePageMeta(
+    'NUA | About Us — Founding Story & Mission',
+    'Learn about the Nuwara Eliya Undergraduate Association (NUA), founded in 2024 to elevate education and youth leadership across the upcountry.'
+  );
   return (
     <div className="pt-24 pb-20 bg-stone-50 min-h-screen">
       {/* Page Header */}

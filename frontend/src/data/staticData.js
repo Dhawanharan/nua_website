@@ -224,3 +224,25 @@ export function getApiBaseUrl() {
   let rawUrl = (process.env.REACT_APP_API_URL || 'http://localhost:5000/api').trim().replace(/\/+$/, '');
   return rawUrl.endsWith('/api') ? rawUrl : `${rawUrl}/api`;
 }
+
+// Fetch with AbortController timeout so cold-starting backends fall back cleanly
+export async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    return response;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const DEFAULT_SITE_SETTINGS = {
+  email: 'nuwaraeliya.ug.association@gmail.com',
+  phone: '+94 76 163 2817',
+  address: 'Nuwara Eliya District, Sri Lanka',
+  facebook_url: 'https://web.facebook.com/profile.php?id=61581709840490',
+  instagram_url: 'https://www.instagram.com/nuwaraeliya_undergraduate/',
+  linkedin_url: 'https://www.linkedin.com/company/nuwara-eliya-undergraduate-association/',
+  youtube_url: '',
+};

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { STATIC_IMAGES, INITIAL_UPCOMING_EVENTS, INITIAL_PAST_EVENTS, getApiBaseUrl } from '../data/staticData';
+import React, { useState, useEffect, useRef } from 'react';
+import { STATIC_IMAGES, INITIAL_UPCOMING_EVENTS, INITIAL_PAST_EVENTS, getApiBaseUrl, fetchWithTimeout } from '../data/staticData';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 // Helper to parse dates into Month & Day for the editorial stamp
 function parseEventDate(dateStr) {
@@ -35,17 +36,50 @@ function getEventBadge(title = '') {
 }
 
 export function EventsPage() {
+  usePageMeta(
+    'NUA | Events — Seminars, Workshops & Community Initiatives',
+    'Browse upcoming gatherings and past educational seminars hosted by the Nuwara Eliya Undergraduate Association.'
+  );
+
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'upcoming' | 'past'
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const closeBtnRef = useRef(null);
+  const lastTriggerRef = useRef(null);
 
   const [upcomingEvents, setUpcomingEvents] = useState(INITIAL_UPCOMING_EVENTS);
   const [pastEvents, setPastEvents] = useState(INITIAL_PAST_EVENTS);
   const [loading, setLoading] = useState(true);
 
+  const openModal = (ev, triggerEl) => {
+    lastTriggerRef.current = triggerEl || document.activeElement;
+    setSelectedEvent(ev);
+  };
+
+  const closeModal = () => {
+    setSelectedEvent(null);
+    if (lastTriggerRef.current && typeof lastTriggerRef.current.focus === 'function') {
+      lastTriggerRef.current.focus();
+    }
+  };
+
+  useEffect(() => {
+    if (!selectedEvent) return undefined;
+    if (closeBtnRef.current) {
+      closeBtnRef.current.focus();
+    }
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedEvent]);
+
   useEffect(() => {
     const API_BASE = getApiBaseUrl();
-    fetch(`${API_BASE}/events`)
+    fetchWithTimeout(`${API_BASE}/events`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.data && data.data.length > 0) {
@@ -199,8 +233,16 @@ export function EventsPage() {
               return (
                 <div
                   key={`${ev.type}-${ev.id}`}
-                  onClick={() => setSelectedEvent(ev)}
-                  className="bg-white border border-stone-200/90 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer group transform hover:-translate-y-1.5"
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => openModal(ev, e.currentTarget)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openModal(ev, e.currentTarget);
+                    }
+                  }}
+                  className="bg-white border border-stone-200/90 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer group transform hover:-translate-y-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 >
                   {/* Event Image Container with Inspo-inspired Stamp & Type Badge */}
                   <div className="relative h-60 overflow-hidden bg-stone-100">
@@ -286,7 +328,13 @@ export function EventsPage() {
 
       {/* EVENT DETAIL MODAL */}
       {selectedEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="event-modal-title"
+          onClick={closeModal}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
+        >
           <div
             className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
@@ -299,8 +347,10 @@ export function EventsPage() {
                 className="w-full h-full object-cover"
               />
               <button
-                onClick={() => setSelectedEvent(null)}
-                className="absolute top-4 right-4 w-9 h-9 bg-black/60 hover:bg-black text-white rounded-full flex items-center justify-center transition-all"
+                ref={closeBtnRef}
+                type="button"
+                onClick={closeModal}
+                className="absolute top-4 right-4 w-9 h-9 bg-black/60 hover:bg-black text-white rounded-full flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-white"
                 aria-label="Close modal"
               >
                 ✕
@@ -333,7 +383,7 @@ export function EventsPage() {
                 )}
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-emerald-950 mb-4 leading-tight">
+              <h2 id="event-modal-title" className="text-2xl sm:text-3xl font-extrabold text-emerald-950 mb-4 leading-tight">
                 {selectedEvent.title}
               </h2>
 
@@ -343,7 +393,8 @@ export function EventsPage() {
 
               <div className="pt-6 border-t border-stone-200 flex justify-end space-x-3">
                 <button
-                  onClick={() => setSelectedEvent(null)}
+                  type="button"
+                  onClick={closeModal}
                   className="px-6 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl text-sm transition-all"
                 >
                   Close

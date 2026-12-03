@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { STATIC_IMAGES, INITIAL_UPCOMING_EVENTS, INITIAL_PAST_EVENTS, INITIAL_EXCO, getApiBaseUrl } from '../data/staticData';
+import { STATIC_IMAGES, INITIAL_UPCOMING_EVENTS, INITIAL_PAST_EVENTS, INITIAL_EXCO, getApiBaseUrl, fetchWithTimeout } from '../data/staticData';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 // Helper to provide distinctive styling for top-tier Executive roles
 function getRoleBadgeStyle(role = '') {
@@ -25,6 +26,10 @@ function parseEventDate(dateStr) {
 }
 
 export function HomePage() {
+  usePageMeta(
+    'NUA | Home — Nuwara Eliya Undergraduate Association',
+    'Empowering Upcountry society and inspiring Nuwara Eliya through student-led education, career guidance, and community leadership.'
+  );
   const [upcomingEvents, setUpcomingEvents] = useState(INITIAL_UPCOMING_EVENTS);
   const [pastEvents, setPastEvents] = useState(INITIAL_PAST_EVENTS);
   const [exco, setExco] = useState(INITIAL_EXCO);
@@ -33,7 +38,7 @@ export function HomePage() {
     const API_BASE = getApiBaseUrl();
 
     // Fetch Events dynamically
-    fetch(`${API_BASE}/events`)
+    fetchWithTimeout(`${API_BASE}/events`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.data && data.data.length > 0) {
@@ -64,7 +69,7 @@ export function HomePage() {
       .catch(() => {});
 
     // Fetch Committee dynamically
-    fetch(`${API_BASE}/committee`)
+    fetchWithTimeout(`${API_BASE}/committee`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.data && data.data.length > 0) {

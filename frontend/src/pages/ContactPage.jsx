@@ -1,22 +1,74 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { DEFAULT_SITE_SETTINGS, getApiBaseUrl, fetchWithTimeout } from '../data/staticData';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ContactPage() {
+  usePageMeta(
+    'NUA | Contact Us — Inquiries & Partnerships',
+    'Contact the Nuwara Eliya Undergraduate Association (NUA) for educational seminars, membership, or community partnerships.'
+  );
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
   const [sendingState, setSendingState] = useState('idle'); // 'idle' | 'sending' | 'success' | 'error'
+  const [errorMessage, setErrorMessage] = useState('Please fill out all fields before submitting.');
+  const [settings, setSettings] = useState(DEFAULT_SITE_SETTINGS);
 
-  const handleFormSubmit = (e) => {
+  useEffect(() => {
+    const API_BASE = getApiBaseUrl();
+    fetchWithTimeout(`${API_BASE}/settings`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.data) {
+          setSettings((prev) => ({
+            ...prev,
+            email: data.data.email || prev.email,
+            phone: data.data.phone || prev.phone,
+            address: data.data.address || prev.address,
+            facebook_url: data.data.facebook_url || prev.facebook_url,
+            instagram_url: data.data.instagram_url || prev.instagram_url,
+            linkedin_url: data.data.linkedin_url || prev.linkedin_url,
+          }));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
-    if (!formState.name || !formState.email || !formState.message) {
+    if (!formState.name.trim() || !formState.email.trim() || !formState.message.trim()) {
+      setErrorMessage('Please fill out all fields before submitting.');
       setSendingState('error');
       setTimeout(() => setSendingState('idle'), 4000);
       return;
     }
+
     setSendingState('sending');
-    setTimeout(() => {
+    try {
+      const API_BASE = getApiBaseUrl();
+      const res = await fetchWithTimeout(
+        `${API_BASE}/contact`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formState),
+        },
+        8000
+      );
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Unable to send message. Please try again.');
+      }
       setSendingState('success');
       setFormState({ name: '', email: '', message: '' });
       setTimeout(() => setSendingState('idle'), 5000);
-    }, 1500);
+    } catch (err) {
+      setErrorMessage(
+        err.name === 'AbortError'
+          ? 'Request timed out. Please try again or email us directly.'
+          : err.message || 'Unable to send message right now.'
+      );
+      setSendingState('error');
+      setTimeout(() => setSendingState('idle'), 5000);
+    }
   };
 
   return (
@@ -54,7 +106,7 @@ export function ContactPage() {
                   <p className="text-stone-800 leading-relaxed font-semibold">
                     President,<br />
                     Nuwara Eliya Undergraduate Association (NUA),<br />
-                    <span className="text-stone-500 font-normal">Nuwara Eliya District, Sri Lanka</span>
+                    <span className="text-stone-500 font-normal">{settings.address}</span>
                   </p>
                 </div>
 
@@ -63,10 +115,10 @@ export function ContactPage() {
                     Direct Contact Hotline
                   </span>
                   <a
-                    href="tel:+94761632817"
+                    href={`tel:${settings.phone.replace(/\s+/g, '')}`}
                     className="text-stone-800 font-mono font-medium hover:text-emerald-800 transition-colors"
                   >
-                    +94 76 163 2817
+                    {settings.phone}
                   </a>
                 </div>
 
@@ -75,10 +127,10 @@ export function ContactPage() {
                     Official Inquiry Email
                   </span>
                   <a
-                    href="mailto:nuwaraeliya.ug.association@gmail.com"
+                    href={`mailto:${settings.email}`}
                     className="text-stone-800 font-mono text-sm hover:text-emerald-800 hover:underline transition-all block break-all"
                   >
-                    nuwaraeliya.ug.association@gmail.com
+                    {settings.email}
                   </a>
                 </div>
               </div>
@@ -89,7 +141,7 @@ export function ContactPage() {
               <h3 className="text-xl font-bold text-emerald-950 mb-6">Social Channels</h3>
               <div className="grid grid-cols-3 gap-4 text-center">
                 <a
-                  href="https://web.facebook.com/profile.php?id=61581709840490"
+                  href={settings.facebook_url}
                   target="_blank"
                   rel="noreferrer"
                   className="p-4 bg-stone-50 hover:bg-emerald-50 border border-stone-200 hover:border-emerald-300 rounded-2xl group transition-all"
@@ -103,7 +155,7 @@ export function ContactPage() {
                 </a>
 
                 <a
-                  href="https://www.instagram.com/nuwaraeliya_undergraduate/"
+                  href={settings.instagram_url}
                   target="_blank"
                   rel="noreferrer"
                   className="p-4 bg-stone-50 hover:bg-emerald-50 border border-stone-200 hover:border-emerald-300 rounded-2xl group transition-all"
@@ -117,7 +169,7 @@ export function ContactPage() {
                 </a>
 
                 <a
-                  href="https://www.linkedin.com/company/nuwara-eliya-undergraduate-association/"
+                  href={settings.linkedin_url}
                   target="_blank"
                   rel="noreferrer"
                   className="p-4 bg-stone-50 hover:bg-emerald-50 border border-stone-200 hover:border-emerald-300 rounded-2xl group transition-all"
@@ -144,12 +196,14 @@ export function ContactPage() {
 
             <form onSubmit={handleFormSubmit} className="space-y-6">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
+                <label htmlFor="contact-name" className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
                   Your Full Name
                 </label>
                 <input
+                  id="contact-name"
                   type="text"
                   required
+                  maxLength={150}
                   value={formState.name}
                   onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                   placeholder="Enter your name"
@@ -158,12 +212,14 @@ export function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
+                <label htmlFor="contact-email" className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
                   Email Address
                 </label>
                 <input
+                  id="contact-email"
                   type="email"
                   required
+                  maxLength={200}
                   value={formState.email}
                   onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                   placeholder="name@example.com"
@@ -172,12 +228,14 @@ export function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
+                <label htmlFor="contact-message" className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
                   Detailed Inquiry or Feedback
                 </label>
                 <textarea
+                  id="contact-message"
                   rows={5}
                   required
+                  maxLength={3000}
                   value={formState.message}
                   onChange={(e) => setFormState({ ...formState, message: e.target.value })}
                   placeholder="Tell us how we can help or how you'd like to collaborate..."
@@ -207,7 +265,7 @@ export function ContactPage() {
                   <svg className="w-5 h-5 text-rose-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
-                  <span>Please fill out all fields before submitting.</span>
+                  <span>{errorMessage}</span>
                 </div>
               )}
 

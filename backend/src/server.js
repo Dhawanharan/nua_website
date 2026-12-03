@@ -15,6 +15,7 @@ const authRoutes = require('./routes/authRoutes');
 const adminUsersRoutes = require('./routes/adminUsersRoutes');
 const committeeRoutes = require('./routes/committeeRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
+const contactRoutes = require('./routes/contactRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -84,6 +85,7 @@ const routeList = [
   ['/events', eventsRoutes],
   ['/committee', committeeRoutes],
   ['/settings', settingsRoutes],
+  ['/contact', contactRoutes],
   ['/upload', uploadRoutes],
 ];
 

@@ -1,8 +1,83 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { HomePage } from './pages/HomePage';
+import { EventsPage } from './pages/EventsPage';
+import { ContactPage } from './pages/ContactPage';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+// Mock react-router-dom v7 for CRA Jest compatibility
+jest.mock(
+  'react-router-dom',
+  () => ({
+    Link: ({ children, to, ...rest }) => (
+      <a href={to} {...rest}>
+        {children}
+      </a>
+    ),
+    NavLink: ({ children, to, ...rest }) => (
+      <a href={to} {...rest}>
+        {children}
+      </a>
+    ),
+    MemoryRouter: ({ children }) => <div>{children}</div>,
+  }),
+  { virtual: true }
+);
+
+describe('NUA Website Core Flows', () => {
+  beforeEach(() => {
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ success: true, data: [] }),
+      })
+    );
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test('HomePage renders hero heading and primary CTA links', () => {
+    render(<HomePage />);
+    expect(screen.getByText(/Nuwara Eliya Undergraduate/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Explore Our Story/i })).toBeInTheDocument();
+  });
+
+  test('EventsPage filters events and supports Escape to close accessible modal', async () => {
+    render(<EventsPage />);
+
+    expect(await screen.findByText('CyberHour')).toBeInTheDocument();
+    const searchInput = screen.getByPlaceholderText(/Search by topic, school, region/i);
+    fireEvent.change(searchInput, { target: { value: 'CyberHour' } });
+    expect(screen.getByText('CyberHour')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('CyberHour'));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  test('ContactPage renders inquiry form fields and submit button', () => {
+    render(<ContactPage />);
+    expect(screen.getByLabelText(/Your Full Name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Transmit Message/i })).toBeInTheDocument();
+  });
+
+  test('ErrorBoundary displays recovery UI when a child throws', () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const Broken = () => {
+      throw new Error('Boom');
+    };
+    render(
+      <ErrorBoundary>
+        <Broken />
+      </ErrorBoundary>
+    );
+    expect(screen.getByText(/Something went wrong/i)).toBeInTheDocument();
+    spy.mockRestore();
+  });
 });
