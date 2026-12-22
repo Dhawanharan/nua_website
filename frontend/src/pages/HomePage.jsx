@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import nuaLogoAnimation from '../assets/NUA-Video.mp4';
+import nuaLogo from '../assets/logo.png';
 import { STATIC_IMAGES, INITIAL_UPCOMING_EVENTS, INITIAL_PAST_EVENTS, INITIAL_EXCO, getApiBaseUrl, fetchWithTimeout } from '../data/staticData';
 import { usePageMeta } from '../hooks/usePageMeta';
 
@@ -33,6 +35,36 @@ export function HomePage() {
   const [upcomingEvents, setUpcomingEvents] = useState(INITIAL_UPCOMING_EVENTS);
   const [pastEvents, setPastEvents] = useState(INITIAL_PAST_EVENTS);
   const [exco, setExco] = useState(INITIAL_EXCO);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const visionVideoRef = useRef(null);
+
+  const handleVideoPlay = () => {
+    const video = visionVideoRef.current;
+    if (!video) return;
+    if (video.ended) {
+      video.currentTime = 0;
+    }
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {});
+    }
+    setIsVideoPlaying(true);
+  };
+
+  const handleVideoPause = () => {
+    const video = visionVideoRef.current;
+    if (!video) return;
+    video.pause();
+    setIsVideoPlaying(false);
+  };
+
+  const handleVideoToggle = () => {
+    if (isVideoPlaying) {
+      handleVideoPause();
+    } else {
+      handleVideoPlay();
+    }
+  };
 
   useEffect(() => {
     const API_BASE = getApiBaseUrl();
@@ -165,29 +197,79 @@ export function HomePage() {
 
       {/* VISION & MISSION TEASER */}
       <section className="py-20 bg-white relative overflow-hidden">
-        <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-emerald-950 mb-6">
-            Vision & Purpose
-          </h2>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="text-center mb-10">
+            <span className="text-xs uppercase font-bold tracking-widest text-emerald-700">Identity & Purpose</span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-emerald-950 mt-1">
+              Vision & Purpose
+            </h2>
+          </div>
 
-          <div className="bg-emerald-950 text-white p-8 sm:p-12 rounded-3xl shadow-xl relative overflow-hidden group">
-            <div className="absolute top-0 left-0 w-2.5 h-full bg-emerald-400" />
-            <p className="text-2xl sm:text-3xl font-serif italic tracking-wide leading-relaxed text-emerald-100 max-w-2xl mx-auto relative z-10">
-              "Empowering Upcountry Society"
-            </p>
-            <p className="mt-4 text-stone-300 text-sm max-w-md mx-auto leading-relaxed relative z-10">
-              By nurturing educational potential, enhancing standard learning resources, and establishing professional leadership frameworks for our youth.
-            </p>
-            <div className="mt-6">
-              <Link
-                to="/about"
-                className="inline-flex items-center space-x-2 text-emerald-300 hover:text-white font-semibold text-sm transition-colors"
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* Left Side: Vision Statement */}
+            <div className="lg:col-span-7 bg-emerald-950 text-white p-8 sm:p-12 rounded-3xl shadow-xl relative overflow-hidden flex flex-col justify-center">
+              <div className="absolute top-0 left-0 w-2.5 h-full bg-emerald-400" />
+              <p className="text-2xl sm:text-3xl font-serif italic tracking-wide leading-relaxed text-emerald-100 relative z-10">
+                "Empowering Upcountry Society"
+              </p>
+              <p className="mt-4 text-stone-300 text-sm sm:text-base max-w-xl leading-relaxed relative z-10">
+                By nurturing educational potential, enhancing standard learning resources, and establishing professional leadership frameworks for our youth.
+              </p>
+              <div className="mt-7 relative z-10">
+                <Link
+                  to="/about"
+                  className="inline-flex items-center space-x-2 text-emerald-300 hover:text-white font-semibold text-sm transition-colors"
+                >
+                  <span>Read Full Mission & Founding Story</span>
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Side: Interactive Hover Logo Animation Video */}
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label={isVideoPlaying ? 'Pause NUA logo animation' : 'Play NUA logo animation'}
+              onMouseEnter={handleVideoPlay}
+              onMouseLeave={handleVideoPause}
+              onClick={handleVideoToggle}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleVideoToggle();
+                }
+              }}
+              className="lg:col-span-5 relative aspect-video lg:aspect-auto min-h-[250px] rounded-3xl overflow-hidden bg-stone-950 shadow-xl border border-emerald-900/20 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            >
+              <video
+                ref={visionVideoRef}
+                src={nuaLogoAnimation}
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                className="w-full h-full object-cover"
+              />
+
+              {/* Idle / Paused Overlay */}
+              <div
+                className={`absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/55 to-emerald-950/40 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-300 ${
+                  isVideoPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                }`}
               >
-                <span>Read Full Mission & Founding Story</span>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
+                <div className="w-16 h-16 rounded-2xl bg-white/95 p-2 shadow-lg mb-3 group-hover:scale-105 transition-transform">
+                  <img src={nuaLogo} alt="NUA Emblem" className="w-full h-full object-contain" />
+                </div>
+                <span className="inline-flex items-center space-x-2 bg-emerald-900/80 border border-emerald-400/30 text-emerald-100 text-xs font-bold uppercase tracking-wider px-4 py-1.5 rounded-full backdrop-blur-sm">
+                  <svg className="w-3.5 h-3.5 text-emerald-300" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <span>Hover or Tap to Play</span>
+                </span>
+              </div>
             </div>
           </div>
         </div>

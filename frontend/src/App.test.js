@@ -44,6 +44,21 @@ describe('NUA Website Core Flows', () => {
     expect(screen.getByRole('link', { name: /Explore Our Story/i })).toBeInTheDocument();
   });
 
+  test('HomePage Vision section renders interactive hover-to-play logo video', () => {
+    const playSpy = jest.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
+    const pauseSpy = jest.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+
+    render(<HomePage />);
+    const videoCard = screen.getByRole('button', { name: /Play NUA logo animation/i });
+    expect(videoCard).toBeInTheDocument();
+
+    fireEvent.mouseEnter(videoCard);
+    expect(playSpy).toHaveBeenCalled();
+
+    fireEvent.mouseLeave(videoCard);
+    expect(pauseSpy).toHaveBeenCalled();
+  });
+
   test('EventsPage filters events and supports Escape to close accessible modal', async () => {
     render(<EventsPage />);
 
