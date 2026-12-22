@@ -32,11 +32,10 @@ export function PublicNavbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        scrolled || !isHome
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${scrolled || !isHome
           ? 'bg-emerald-950/95 shadow-lg backdrop-blur-md py-3 border-b border-emerald-800/30'
           : 'bg-transparent py-5'
-      }`}
+        }`}
     >
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         {/* Brand / Logo */}
@@ -59,10 +58,9 @@ export function PublicNavbar() {
               key={link.name}
               to={link.path}
               className={({ isActive }) =>
-                `transition-colors duration-200 py-1 border-b-2 font-medium ${
-                  isActive
-                    ? 'text-white border-emerald-400 font-semibold'
-                    : 'text-stone-200 border-transparent hover:text-white hover:border-emerald-500/50'
+                `transition-colors duration-200 py-1 border-b-2 font-medium ${isActive
+                  ? 'text-white border-emerald-400 font-semibold'
+                  : 'text-stone-200 border-transparent hover:text-white hover:border-emerald-500/50'
                 }`
               }
             >
@@ -105,8 +103,7 @@ export function PublicNavbar() {
               to={link.path}
               onClick={() => setMobileMenuOpen(false)}
               className={({ isActive }) =>
-                `block text-base py-2.5 font-medium border-b border-emerald-900/60 ${
-                  isActive ? 'text-emerald-300 font-bold' : 'text-emerald-100 hover:text-white'
+                `block text-base py-2.5 font-medium border-b border-emerald-900/60 ${isActive ? 'text-emerald-300 font-bold' : 'text-emerald-100 hover:text-white'
                 }`
               }
             >
@@ -122,13 +119,7 @@ export function PublicNavbar() {
             Join Association
           </Link>
 
-          <Link
-            to="/admin/login"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-emerald-300 hover:text-white text-base py-2 font-semibold border-t border-emerald-900/60"
-          >
-            🔒 Admin Portal Login
-          </Link>
+
         </div>
       )}
     </header>

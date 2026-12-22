@@ -24,7 +24,7 @@ export function PublicFooter() {
           }));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   return (
@@ -117,14 +117,6 @@ export function PublicFooter() {
           <p className="text-center sm:text-left">
             &copy; 2026 Nuwara Eliya Undergraduate Association (NUA). All Rights Reserved.
           </p>
-          <div className="flex items-center space-x-4">
-            <Link
-              to="/admin/login"
-              className="text-emerald-400 hover:text-emerald-200 transition-colors font-medium hover:underline inline-flex items-center space-x-1"
-            >
-              <span>🔒 Admin Portal</span>
-            </Link>
-          </div>
         </div>
       </div>
     </footer>
