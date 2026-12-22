@@ -236,13 +236,14 @@ export function HomePage() {
               onMouseEnter={handleVideoPlay}
               onMouseLeave={handleVideoPause}
               onClick={handleVideoToggle}
+              onContextMenu={(e) => e.preventDefault()}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
                   handleVideoToggle();
                 }
               }}
-              className="lg:col-span-5 relative aspect-video lg:aspect-auto min-h-[250px] rounded-3xl overflow-hidden bg-stone-950 shadow-xl border border-emerald-900/20 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              className="lg:col-span-5 relative aspect-video lg:aspect-auto min-h-[250px] rounded-3xl overflow-hidden bg-stone-950 shadow-xl border border-emerald-900/20 cursor-pointer group select-none focus:outline-none focus:ring-2 focus:ring-emerald-700"
             >
               <video
                 ref={visionVideoRef}
@@ -251,7 +252,10 @@ export function HomePage() {
                 loop
                 playsInline
                 preload="metadata"
-                className="w-full h-full object-cover"
+                controlsList="nodownload noplaybackrate"
+                disablePictureInPicture
+                onContextMenu={(e) => e.preventDefault()}
+                className="w-full h-full object-cover pointer-events-none"
               />
 
               {/* Idle / Paused Overlay */}

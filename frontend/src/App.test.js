@@ -57,6 +57,10 @@ describe('NUA Website Core Flows', () => {
 
     fireEvent.mouseLeave(videoCard);
     expect(pauseSpy).toHaveBeenCalled();
+
+    const contextMenuEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    videoCard.dispatchEvent(contextMenuEvent);
+    expect(contextMenuEvent.defaultPrevented).toBe(true);
   });
 
   test('EventsPage filters events and supports Escape to close accessible modal', async () => {
