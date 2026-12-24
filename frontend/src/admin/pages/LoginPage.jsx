@@ -148,17 +148,7 @@ export const LoginPage = () => {
             </button>
           </form>
 
-          {/* Quick Sample Button for Testing */}
-          <div className="mt-6 pt-6 border-t border-slate-800 text-center">
-            <button
-              type="button"
-              onClick={handleFillSample}
-              className="inline-flex items-center gap-1.5 text-xs text-emerald-400/90 hover:text-emerald-300 bg-emerald-950/40 hover:bg-emerald-900/40 border border-emerald-800/40 px-3 py-1.5 rounded-lg transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Fill Sample Super Admin (`superadmin@gmail.com`)</span>
-            </button>
-          </div>
+
         </div>
 
         {/* Footer info */}
