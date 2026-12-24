@@ -181,10 +181,6 @@ export const AdminUsersManager = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-300 mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Super Admin Restricted Area</span>
-          </div>
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
             <ShieldAlert className="w-7 h-7 text-amber-400" />
             <span>Administrator Access Control</span>
@@ -429,11 +425,10 @@ export const AdminUsersManager = () => {
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, privilege: 'admin' })}
-                    className={`p-3 rounded-xl border text-left transition-all ${
-                      form.privilege === 'admin'
+                    className={`p-3 rounded-xl border text-left transition-all ${form.privilege === 'admin'
                         ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300 shadow'
                         : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                    }`}
+                      }`}
                   >
                     <div className="font-bold text-sm">Admin</div>
                     <div className="text-[11px] text-slate-400 mt-0.5">Manage site content</div>
@@ -442,11 +437,10 @@ export const AdminUsersManager = () => {
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, privilege: 'super_admin' })}
-                    className={`p-3 rounded-xl border text-left transition-all ${
-                      form.privilege === 'super_admin'
+                    className={`p-3 rounded-xl border text-left transition-all ${form.privilege === 'super_admin'
                         ? 'bg-amber-500/15 border-amber-500 text-amber-300 shadow'
                         : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                    }`}
+                      }`}
                   >
                     <div className="font-bold text-sm flex items-center gap-1">
                       <Sparkles className="w-3.5 h-3.5 text-amber-400" />
