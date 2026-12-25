@@ -5,6 +5,15 @@ import { EventsPage } from './pages/EventsPage';
 import { ContactPage } from './pages/ContactPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { sortEventsNewestFirst } from './data/staticData';
+import { SocialPostsManager } from './admin/pages/SocialPostsManager';
+
+jest.mock('./admin/context/AuthContext', () => ({
+  useAuth: () => ({
+    token: 'test-token',
+    apiBase: 'http://localhost:5000/api',
+    user: { name: 'Super Admin', privilege: 'super_admin' },
+  }),
+}));
 
 // Mock react-router-dom v7 for CRA Jest compatibility
 jest.mock(
@@ -109,5 +118,18 @@ describe('NUA Website Core Flows', () => {
       { id: 14, title: 'Mid', date: 'March 08, 2026' },
     ]);
     expect(sorted.map((e) => e.title)).toEqual(['Newest', 'Mid', 'Range', 'Old']);
+  });
+
+  test('SocialPostsManager opens composer with platform toggles and schedule picker', async () => {
+    render(<SocialPostsManager />);
+    expect(await screen.findByText(/Social Media Publisher/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Create Social Post/i }));
+    expect(screen.getByRole('button', { name: /Facebook Page/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Instagram/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /LinkedIn/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Schedule$/i }));
+    expect(screen.getByLabelText(/Schedule Date & Time/i)).toBeInTheDocument();
   });
 });

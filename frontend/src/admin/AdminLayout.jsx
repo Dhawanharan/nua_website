@@ -14,6 +14,7 @@ import {
   UserCheck,
   ShieldCheck,
   Sparkles,
+  Share2,
 } from 'lucide-react';
 import nuaLogo from '../assets/logo.png';
 
@@ -30,6 +31,7 @@ export const AdminLayout = () => {
   const navItems = [
     { name: 'Dashboard', path: '/admin', icon: LayoutDashboard, end: true },
     { name: 'Events Manager', path: '/admin/events', icon: CalendarDays },
+    { name: 'Social Publisher', path: '/admin/social-posts', icon: Share2 },
     { name: 'Committee & Reps', path: '/admin/committee', icon: Users },
     { name: 'Site Settings', path: '/admin/settings', icon: Settings },
   ];

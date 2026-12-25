@@ -44,3 +44,34 @@ ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 GRANT ALL ON TABLE public.contact_messages TO service_role;
 GRANT USAGE, SELECT ON SEQUENCE public.contact_messages_id_seq TO service_role;
 ```
+
+---
+
+## 4. Social Media Posts & Audit Log Table Migration
+Run the following SQL in the **Supabase SQL Editor** to enable `/admin/social-posts` publishing, scheduling, 7-day media cleanup, and audit logs:
+
+```sql
+CREATE TABLE IF NOT EXISTS public.social_posts (
+  id BIGSERIAL PRIMARY KEY,
+  caption TEXT NOT NULL,
+  image_url TEXT,
+  image_path TEXT,
+  image_deleted_at TIMESTAMPTZ,
+  platforms JSONB NOT NULL DEFAULT '[]'::jsonb,
+  status VARCHAR(30) NOT NULL DEFAULT 'draft',
+  scheduled_at TIMESTAMPTZ,
+  published_at TIMESTAMPTZ,
+  publish_results JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_by TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_social_posts_status_scheduled
+  ON public.social_posts (status, scheduled_at);
+
+ALTER TABLE public.social_posts ENABLE ROW LEVEL SECURITY;
+
+GRANT ALL ON TABLE public.social_posts TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE public.social_posts_id_seq TO service_role;
+```

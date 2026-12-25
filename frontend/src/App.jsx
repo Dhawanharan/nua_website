@@ -20,6 +20,7 @@ const EventsManager = lazy(() => import('./admin/pages/EventsManager').then((m) 
 const CommitteeManager = lazy(() => import('./admin/pages/CommitteeManager').then((m) => ({ default: m.CommitteeManager })));
 const SiteSettings = lazy(() => import('./admin/pages/SiteSettings').then((m) => ({ default: m.SiteSettings })));
 const AdminUsersManager = lazy(() => import('./admin/pages/AdminUsersManager').then((m) => ({ default: m.AdminUsersManager })));
+const SocialPostsManager = lazy(() => import('./admin/pages/SocialPostsManager').then((m) => ({ default: m.SocialPostsManager })));
 
 function PageLoader() {
   return (
@@ -56,6 +57,7 @@ export default function App() {
                 <Route element={<AdminLayout />}>
                   <Route index element={<DashboardOverview />} />
                   <Route path="events" element={<EventsManager />} />
+                  <Route path="social-posts" element={<SocialPostsManager />} />
                   <Route path="committee" element={<CommitteeManager />} />
                   <Route path="settings" element={<SiteSettings />} />
 

@@ -80,6 +80,9 @@ async function runVerification() {
       ['DELETE', '/api/events/1'],
       ['POST', '/api/upload'],
       ['GET', '/api/contact'],
+      ['GET', '/api/social-posts'],
+      ['POST', '/api/social-posts'],
+      ['POST', '/api/social-posts/process-scheduled'],
     ]) {
       res = await fetch(`${base}${endpoint}`, { method });
       assert.strictEqual(res.status, 401, `${method} ${endpoint} expected 401`);
@@ -128,6 +131,23 @@ async function runVerification() {
     }
     assert.strictEqual(lastStatus, 429);
     console.log('PASS: POST /api/auth/login rate limit (11th attempt) -> 429');
+
+    // Dry-run social publisher dispatch verification
+    const { dispatchPostToPlatforms } = require('../services/socialPublisher');
+    const prevDryRun = process.env.SOCIAL_DRY_RUN;
+    process.env.SOCIAL_DRY_RUN = 'true';
+    const dispatchRes = await dispatchPostToPlatforms({
+      imageUrl: 'https://example.com/poster.jpg',
+      caption: 'NUA O/L Seminar 2026',
+      platforms: ['facebook', 'instagram', 'linkedin'],
+    });
+    assert.strictEqual(dispatchRes.status, 'published');
+    assert.strictEqual(dispatchRes.publish_results.facebook.dryRun, true);
+    assert.strictEqual(dispatchRes.publish_results.instagram.dryRun, true);
+    assert.strictEqual(dispatchRes.publish_results.linkedin.dryRun, true);
+    console.log('PASS: dispatchPostToPlatforms dry-run (FB, IG, LI) -> published');
+    if (prevDryRun !== undefined) process.env.SOCIAL_DRY_RUN = prevDryRun;
+    else delete process.env.SOCIAL_DRY_RUN;
   } finally {
     server.kill();
   }

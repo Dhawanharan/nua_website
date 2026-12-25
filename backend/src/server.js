@@ -16,6 +16,8 @@ const adminUsersRoutes = require('./routes/adminUsersRoutes');
 const committeeRoutes = require('./routes/committeeRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
 const contactRoutes = require('./routes/contactRoutes');
+const socialPostsRoutes = require('./routes/socialPostsRoutes');
+const { processDueScheduledPosts } = require('./services/socialPublisher');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -86,6 +88,7 @@ const routeList = [
   ['/committee', committeeRoutes],
   ['/settings', settingsRoutes],
   ['/contact', contactRoutes],
+  ['/social-posts', socialPostsRoutes],
   ['/upload', uploadRoutes],
 ];
 
@@ -113,4 +116,13 @@ app.listen(PORT, () => {
   console.log(`🚀 NUA Backend Server running on port ${PORT}`);
   console.log(`📡 Health Check: http://localhost:${PORT}/api/health`);
   console.log(`===============================================`);
+
+  // Check due scheduled social posts every 10 minutes while awake
+  if (process.env.NODE_ENV !== 'test') {
+    setInterval(() => {
+      processDueScheduledPosts().catch((err) => {
+        console.warn('[Social Scheduler Warning]', err.message);
+      });
+    }, 10 * 60 * 1000);
+  }
 });
