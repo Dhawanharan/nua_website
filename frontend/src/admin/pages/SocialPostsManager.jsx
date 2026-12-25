@@ -265,7 +265,7 @@ export const SocialPostsManager = () => {
             className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-500/20 transition-all text-sm"
           >
             <Plus className="w-4 h-4" />
-            <span>Create Social Post</span>
+            <span>Create Post</span>
           </button>
         </div>
       </div>
@@ -273,11 +273,10 @@ export const SocialPostsManager = () => {
       {/* Feedback Toast */}
       {message && (
         <div
-          className={`p-4 rounded-xl border flex items-center gap-3 text-sm ${
-            message.type === 'success'
+          className={`p-4 rounded-xl border flex items-center gap-3 text-sm ${message.type === 'success'
               ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
               : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
-          }`}
+            }`}
         >
           {message.type === 'success' ? (
             <CheckCircle2 className="w-5 h-5 shrink-0" />
@@ -300,11 +299,10 @@ export const SocialPostsManager = () => {
           <button
             key={tab.id}
             onClick={() => setStatusFilter(tab.id)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-              statusFilter === tab.id
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${statusFilter === tab.id
                 ? 'bg-emerald-500 text-slate-950 shadow'
                 : 'text-slate-400 hover:text-white'
-            }`}
+              }`}
           >
             {tab.label}
           </button>
@@ -343,9 +341,8 @@ export const SocialPostsManager = () => {
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${
-                        STATUS_BADGES[post.status] || STATUS_BADGES.draft
-                      }`}
+                      className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${STATUS_BADGES[post.status] || STATUS_BADGES.draft
+                        }`}
                     >
                       {post.status}
                     </span>
@@ -358,9 +355,8 @@ export const SocialPostsManager = () => {
                           <span
                             key={plat}
                             title={result?.error || result?.message || plat}
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
-                              meta?.color || 'bg-slate-800 text-slate-300 border-slate-700'
-                            }`}
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded border ${meta?.color || 'bg-slate-800 text-slate-300 border-slate-700'
+                              }`}
                           >
                             {meta?.short || plat}{' '}
                             {result ? (result.ok ? '✓' : '✗') : ''}
@@ -457,11 +453,10 @@ export const SocialPostsManager = () => {
                         key={p.id}
                         type="button"
                         onClick={() => togglePlatform(p.id)}
-                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
-                          active
+                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${active
                             ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
                             : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                        }`}
+                          }`}
                       >
                         {p.label}
                       </button>
@@ -542,11 +537,10 @@ export const SocialPostsManager = () => {
                       key={m.id}
                       type="button"
                       onClick={() => setMode(m.id)}
-                      className={`py-2 rounded-xl text-xs font-bold border transition-all ${
-                        mode === m.id
+                      className={`py-2 rounded-xl text-xs font-bold border transition-all ${mode === m.id
                           ? 'bg-emerald-500 text-slate-950 border-emerald-400'
                           : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
-                      }`}
+                        }`}
                     >
                       {m.label}
                     </button>
@@ -586,10 +580,10 @@ export const SocialPostsManager = () => {
                   {submitting
                     ? 'Processing...'
                     : mode === 'publish'
-                    ? 'Publish Now'
-                    : mode === 'schedule'
-                    ? 'Schedule Post'
-                    : 'Save Draft'}
+                      ? 'Publish Now'
+                      : mode === 'schedule'
+                        ? 'Schedule Post'
+                        : 'Save Draft'}
                 </button>
               </div>
             </form>
