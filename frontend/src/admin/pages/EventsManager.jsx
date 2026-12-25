@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { sortEventsNewestFirst } from '../../data/staticData';
 import {
   CalendarDays,
   Plus,
@@ -45,7 +46,7 @@ export const EventsManager = () => {
       const res = await fetch(`${apiBase}/events`);
       const data = await res.json();
       if (data.success) {
-        setEvents(data.data || []);
+        setEvents(sortEventsNewestFirst(data.data || []));
       }
     } catch (err) {
       console.error('Error fetching events:', err);

@@ -4,6 +4,7 @@ import { HomePage } from './pages/HomePage';
 import { EventsPage } from './pages/EventsPage';
 import { ContactPage } from './pages/ContactPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { sortEventsNewestFirst } from './data/staticData';
 
 // Mock react-router-dom v7 for CRA Jest compatibility
 jest.mock(
@@ -98,5 +99,15 @@ describe('NUA Website Core Flows', () => {
     );
     expect(screen.getByText(/Something went wrong/i)).toBeInTheDocument();
     spy.mockRestore();
+  });
+
+  test('sortEventsNewestFirst orders events from newest date to oldest date', () => {
+    const sorted = sortEventsNewestFirst([
+      { id: 1, title: 'Old', date: 'May 15, 2024' },
+      { id: 5, title: 'Range', date: 'October 17-20, 2024' },
+      { id: 15, title: 'Newest', date: 'July , 2026' },
+      { id: 14, title: 'Mid', date: 'March 08, 2026' },
+    ]);
+    expect(sorted.map((e) => e.title)).toEqual(['Newest', 'Mid', 'Range', 'Old']);
   });
 });

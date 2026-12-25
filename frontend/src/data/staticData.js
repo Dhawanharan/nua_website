@@ -219,6 +219,35 @@ export const INITIAL_REPS = [
   { name: "Loshanya", division: "Maskeliya", university: "University of Jaffna", img: maskeliya }
 ];
 
+// Parse human-readable event dates (e.g., "May 15, 2024", "October 17-20, 2024", "July , 2026")
+export function getEventTimestamp(event) {
+  const raw = (event?.date || '').trim();
+  if (raw && !raw.toLowerCase().includes('tba')) {
+    // Normalize ranges ("October 17-20, 2024" -> "October 17, 2024") and missing day ("July , 2026" -> "July 1, 2026")
+    const normalized = raw
+      .replace(/(\d+)-\d+/, '$1')
+      .replace(/([a-zA-Z]+)\s*,\s*(\d{4})/, '$1 1, $2')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const parsed = Date.parse(normalized);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  if (event?.created_at) {
+    const created = Date.parse(event.created_at);
+    if (!Number.isNaN(created)) return created;
+  }
+  return 0;
+}
+
+// Sort events from newest to oldest (tie-break by id descending)
+export function sortEventsNewestFirst(events = []) {
+  return [...events].sort((a, b) => {
+    const diff = getEventTimestamp(b) - getEventTimestamp(a);
+    if (diff !== 0) return diff;
+    return (Number(b.id) || 0) - (Number(a.id) || 0);
+  });
+}
+
 // Helper to get normalized API base url
 export function getApiBaseUrl() {
   let rawUrl = (process.env.REACT_APP_API_URL || 'http://localhost:5000/api').trim().replace(/\/+$/, '');

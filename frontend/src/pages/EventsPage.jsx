@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { STATIC_IMAGES, INITIAL_UPCOMING_EVENTS, INITIAL_PAST_EVENTS, getApiBaseUrl, fetchWithTimeout } from '../data/staticData';
+import { STATIC_IMAGES, INITIAL_UPCOMING_EVENTS, INITIAL_PAST_EVENTS, getApiBaseUrl, fetchWithTimeout, sortEventsNewestFirst } from '../data/staticData';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 // Helper to parse dates into Month & Day for the editorial stamp
@@ -47,8 +47,8 @@ export function EventsPage() {
   const closeBtnRef = useRef(null);
   const lastTriggerRef = useRef(null);
 
-  const [upcomingEvents, setUpcomingEvents] = useState(INITIAL_UPCOMING_EVENTS);
-  const [pastEvents, setPastEvents] = useState(INITIAL_PAST_EVENTS);
+  const [upcomingEvents, setUpcomingEvents] = useState(() => sortEventsNewestFirst(INITIAL_UPCOMING_EVENTS));
+  const [pastEvents, setPastEvents] = useState(() => sortEventsNewestFirst(INITIAL_PAST_EVENTS));
   const [loading, setLoading] = useState(true);
 
   const openModal = (ev, triggerEl) => {
@@ -105,8 +105,8 @@ export function EventsPage() {
               image: e.image_url || STATIC_IMAGES.upcoming[0],
               category: 'upcoming',
             }));
-          if (past.length > 0) setPastEvents(past);
-          if (upcoming.length > 0) setUpcomingEvents(upcoming);
+          if (past.length > 0) setPastEvents(sortEventsNewestFirst(past));
+          if (upcoming.length > 0) setUpcomingEvents(sortEventsNewestFirst(upcoming));
         }
       })
       .catch(() => {})

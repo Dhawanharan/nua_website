@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import nuaLogoAnimation from '../assets/NUA-Video.mp4';
 import nuaLogo from '../assets/logo.png';
-import { STATIC_IMAGES, INITIAL_UPCOMING_EVENTS, INITIAL_PAST_EVENTS, INITIAL_EXCO, getApiBaseUrl, fetchWithTimeout } from '../data/staticData';
+import { STATIC_IMAGES, INITIAL_UPCOMING_EVENTS, INITIAL_PAST_EVENTS, INITIAL_EXCO, getApiBaseUrl, fetchWithTimeout, sortEventsNewestFirst } from '../data/staticData';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 // Helper to provide distinctive styling for top-tier Executive roles
@@ -32,8 +32,8 @@ export function HomePage() {
     'NUA | Home — Nuwara Eliya Undergraduate Association',
     'Empowering Upcountry society and inspiring Nuwara Eliya through student-led education, career guidance, and community leadership.'
   );
-  const [upcomingEvents, setUpcomingEvents] = useState(INITIAL_UPCOMING_EVENTS);
-  const [pastEvents, setPastEvents] = useState(INITIAL_PAST_EVENTS);
+  const [upcomingEvents, setUpcomingEvents] = useState(() => sortEventsNewestFirst(INITIAL_UPCOMING_EVENTS));
+  const [pastEvents, setPastEvents] = useState(() => sortEventsNewestFirst(INITIAL_PAST_EVENTS));
   const [exco, setExco] = useState(INITIAL_EXCO);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const visionVideoRef = useRef(null);
@@ -94,8 +94,8 @@ export function HomePage() {
               location: e.location,
               image: e.image_url || STATIC_IMAGES.upcoming[0],
             }));
-          if (past.length > 0) setPastEvents(past);
-          if (upcoming.length > 0) setUpcomingEvents(upcoming);
+          if (past.length > 0) setPastEvents(sortEventsNewestFirst(past));
+          if (upcoming.length > 0) setUpcomingEvents(sortEventsNewestFirst(upcoming));
         }
       })
       .catch(() => {});
