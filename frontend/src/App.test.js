@@ -120,16 +120,22 @@ describe('NUA Website Core Flows', () => {
     expect(sorted.map((e) => e.title)).toEqual(['Newest', 'Mid', 'Range', 'Old']);
   });
 
-  test('SocialPostsManager opens composer with platform toggles and schedule picker', async () => {
+  test('SocialPostsManager defaults to Create Post with all 3 platforms selected and toggles Activity Log', async () => {
     render(<SocialPostsManager />);
-    expect(await screen.findByText(/Social Media Publisher/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Create Post/i })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Create Social Post/i }));
-    expect(screen.getByRole('button', { name: /Facebook Page/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Instagram/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /LinkedIn/i })).toBeInTheDocument();
+    // Caption & all 3 platforms selected by default
+    expect(screen.getByLabelText(/Caption/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Facebook/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Instagram/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /LinkedIn/i })).toHaveAttribute('aria-pressed', 'true');
 
+    // Schedule picker appears when Schedule selected
     fireEvent.click(screen.getByRole('button', { name: /^Schedule$/i }));
     expect(screen.getByLabelText(/Schedule Date & Time/i)).toBeInTheDocument();
+
+    // Switch to Activity Log
+    fireEvent.click(screen.getByRole('button', { name: /Activity Log/i }));
+    expect(screen.getByRole('heading', { name: /Activity Log/i })).toBeInTheDocument();
   });
 });
