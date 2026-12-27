@@ -83,6 +83,8 @@ async function runVerification() {
       ['GET', '/api/social-posts'],
       ['POST', '/api/social-posts'],
       ['POST', '/api/social-posts/process-scheduled'],
+      ['GET', '/api/documents'],
+      ['POST', '/api/documents'],
     ]) {
       res = await fetch(`${base}${endpoint}`, { method });
       assert.strictEqual(res.status, 401, `${method} ${endpoint} expected 401`);
@@ -148,6 +150,18 @@ async function runVerification() {
     console.log('PASS: dispatchPostToPlatforms dry-run (FB, IG, LI) -> published');
     if (prevDryRun !== undefined) process.env.SOCIAL_DRY_RUN = prevDryRun;
     else delete process.env.SOCIAL_DRY_RUN;
+
+    // Document payload gzip compression roundtrip check
+    const { compressPayload, decompressPayload } = require('../controllers/documentsController');
+    const sampleDoc = {
+      eventName: 'GCE O/L Seminar 2026',
+      venue: 'Wellington T.M.V',
+      body: 'A'.repeat(400),
+    };
+    const compressed = compressPayload(sampleDoc);
+    assert.ok(compressed.length < JSON.stringify(sampleDoc).length, 'Compressed payload should be smaller');
+    assert.deepStrictEqual(decompressPayload(compressed), sampleDoc);
+    console.log('PASS: documentsController gzip compress/decompress roundtrip');
   } finally {
     server.kill();
   }

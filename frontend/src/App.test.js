@@ -6,6 +6,7 @@ import { ContactPage } from './pages/ContactPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { sortEventsNewestFirst } from './data/staticData';
 import { SocialPostsManager } from './admin/pages/SocialPostsManager';
+import { DashboardOverview } from './admin/pages/DashboardOverview';
 
 jest.mock('./admin/context/AuthContext', () => ({
   useAuth: () => ({
@@ -137,5 +138,20 @@ describe('NUA Website Core Flows', () => {
     // Switch to Activity Log
     fireEvent.click(screen.getByRole('button', { name: /Activity Log/i }));
     expect(screen.getByRole('heading', { name: /Activity Log/i })).toBeInTheDocument();
+  });
+
+  test('DashboardOverview hides System Status & Recent Events and shows Reports, Budgets, Proposals tabs', async () => {
+    render(<DashboardOverview />);
+    expect(await screen.findByText(/Welcome back/i)).toBeInTheDocument();
+
+    expect(screen.queryByText(/System Status/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Recent Events/i)).not.toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: /Reports/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Budgets/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Proposals/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Report$/i }));
+    expect(screen.getByText(/Create report/i)).toBeInTheDocument();
   });
 });

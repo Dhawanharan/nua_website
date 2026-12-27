@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { DocumentTemplates } from '../components/DocumentTemplates';
 import {
   CalendarDays,
   Users,
   MapPin,
-  ShieldCheck,
   Plus,
   ExternalLink,
-  ArrowRight,
-  Database,
-  Cloud,
   Clock,
   Sparkles,
 } from 'lucide-react';
@@ -22,9 +19,7 @@ export const DashboardOverview = () => {
     upcomingEvents: 0,
     exco: 0,
     reps: 0,
-    admins: 0,
   });
-  const [recentEvents, setRecentEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -46,15 +41,12 @@ export const DashboardOverview = () => {
         const excoList = allMembers.filter((m) => m.category === 'exco');
         const repList = allMembers.filter((m) => m.category === 'rep');
 
-        setStats((prev) => ({
-          ...prev,
+        setStats({
           events: past.length,
           upcomingEvents: upcoming.length,
           exco: excoList.length,
           reps: repList.length,
-        }));
-
-        setRecentEvents(allEvents.slice(0, 5));
+        });
       } catch (err) {
         console.error('Failed to fetch overview data:', err);
       } finally {
@@ -84,7 +76,7 @@ export const DashboardOverview = () => {
               <strong className={isSuperAdmin ? 'text-amber-400' : 'text-emerald-400'}>
                 {isSuperAdmin ? 'Super Admin' : 'Admin'}
               </strong>{' '}
-              privileges. Manage events, committee profiles, and association updates from here.
+              privileges. Manage events, committee profiles, and association documents from here.
             </p>
           </div>
 
@@ -167,163 +159,8 @@ export const DashboardOverview = () => {
         </div>
       </div>
 
-      {/* Two Column Layout: Recent Events & System Health */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Events List */}
-        <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-lg font-bold text-white">Recent Events</h2>
-              <p className="text-xs text-slate-400">Recently registered activities</p>
-            </div>
-            <Link
-              to="/admin/events"
-              className="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 font-semibold"
-            >
-              <span>Manage all</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {recentEvents.length === 0 ? (
-            <div className="text-center py-10 bg-slate-950/40 rounded-xl border border-dashed border-slate-800 text-slate-500">
-              <CalendarDays className="w-8 h-8 mx-auto mb-2 opacity-40" />
-              <p className="text-sm">No events found in Supabase yet.</p>
-              <Link
-                to="/admin/events"
-                className="mt-3 inline-block text-xs font-semibold text-emerald-400 hover:underline"
-              >
-                + Add your first event
-              </Link>
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-800/80">
-              {recentEvents.map((event) => (
-                <div key={event.id} className="py-3.5 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    {event.image_url ? (
-                      <img
-                        src={event.image_url}
-                        alt={event.title}
-                        className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-700"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center shrink-0 text-slate-500">
-                        <CalendarDays className="w-5 h-5" />
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <h4 className="font-semibold text-sm text-white truncate">{event.title}</h4>
-                      <p className="text-xs text-slate-400 truncate">
-                        {event.date} • {event.location || 'Nuwara Eliya'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full capitalize ${
-                      event.category === 'upcoming'
-                        ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
-                        : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    }`}
-                  >
-                    {event.category || 'past'}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* System & Cloud Status */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-sm space-y-6">
-          <div>
-            <h2 className="text-lg font-bold text-white">System Status</h2>
-            <p className="text-xs text-slate-400">Backend & Cloud integration</p>
-          </div>
-
-          <div className="space-y-4">
-            {/* Supabase DB */}
-            <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
-                  <Database className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-white">PostgreSQL DB</div>
-                  <div className="text-[11px] text-slate-400">Supabase Connected</div>
-                </div>
-              </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
-            </div>
-
-            {/* Storage Bucket */}
-            <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-teal-500/10 text-teal-400">
-                  <Cloud className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-white">Photo Storage</div>
-                  <div className="text-[11px] text-slate-400">Bucket: nua-photos</div>
-                </div>
-              </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-teal-400 ring-4 ring-teal-400/20" />
-            </div>
-
-            {/* Security Role */}
-            <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-white">Session Security</div>
-                  <div className="text-[11px] text-slate-400">JWT Encrypted</div>
-                </div>
-              </div>
-              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
-                Active
-              </span>
-            </div>
-          </div>
-
-          {/* Quick shortcuts */}
-          <div className="pt-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-              Quick Shortcuts
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              <Link
-                to="/admin/events"
-                className="text-center p-2.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-xs font-medium text-slate-300 hover:text-white border border-slate-700/50 transition-colors"
-              >
-                Events
-              </Link>
-              <Link
-                to="/admin/committee"
-                className="text-center p-2.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-xs font-medium text-slate-300 hover:text-white border border-slate-700/50 transition-colors"
-              >
-                Team
-              </Link>
-              <Link
-                to="/admin/settings"
-                className="text-center p-2.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-xs font-medium text-slate-300 hover:text-white border border-slate-700/50 transition-colors"
-              >
-                Settings
-              </Link>
-              {isSuperAdmin && (
-                <Link
-                  to="/admin/users"
-                  className="text-center p-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-xs font-semibold text-amber-300 border border-amber-500/30 transition-colors"
-                >
-                  Admins
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Reports, Budgets & Proposals Workspace */}
+      <DocumentTemplates />
     </div>
   );
 };

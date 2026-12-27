@@ -17,6 +17,7 @@ const committeeRoutes = require('./routes/committeeRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const socialPostsRoutes = require('./routes/socialPostsRoutes');
+const documentsRoutes = require('./routes/documentsRoutes');
 const { processDueScheduledPosts } = require('./services/socialPublisher');
 
 const app = express();
@@ -89,6 +90,7 @@ const routeList = [
   ['/settings', settingsRoutes],
   ['/contact', contactRoutes],
   ['/social-posts', socialPostsRoutes],
+  ['/documents', documentsRoutes],
   ['/upload', uploadRoutes],
 ];
 

@@ -75,3 +75,29 @@ ALTER TABLE public.social_posts ENABLE ROW LEVEL SECURITY;
 GRANT ALL ON TABLE public.social_posts TO service_role;
 GRANT USAGE, SELECT ON SEQUENCE public.social_posts_id_seq TO service_role;
 ```
+
+---
+
+## 5. Association Documents Table Migration (Compressed Reports, Budgets & Proposals)
+Run the following SQL in the **Supabase SQL Editor** to store editable Report, Budget, and Proposal templates in gzip-compressed format:
+
+```sql
+CREATE TABLE IF NOT EXISTS public.association_documents (
+  id BIGSERIAL PRIMARY KEY,
+  doc_type VARCHAR(20) NOT NULL CHECK (doc_type IN ('report', 'budget', 'proposal')),
+  title VARCHAR(200) NOT NULL,
+  doc_date VARCHAR(60) DEFAULT '',
+  compressed_payload TEXT NOT NULL,
+  created_by TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_association_documents_type_updated
+  ON public.association_documents (doc_type, updated_at DESC);
+
+ALTER TABLE public.association_documents ENABLE ROW LEVEL SECURITY;
+
+GRANT ALL ON TABLE public.association_documents TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE public.association_documents_id_seq TO service_role;
+```
